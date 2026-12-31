@@ -1,0 +1,39 @@
+{
+  "format": "talaria.plan",
+  "version": 1,
+  "hermes_version": "0.8.0",
+  "mission": "Mercury 1969",
+  "source": "correction_2026-09-30_1200.json",
+  "created_utc": "2026-09-30T12:00:00Z",
+  "maneuvers": [
+    {
+      "name": "TCM 1",
+      "kind": "tcm",
+      "time": 580000000.0,
+      "frame": {"type": "body_centred_non_rotating", "centre": "Sun"},
+      "tnb_m_s": [3.2, -0.4, 1.1],
+      "inertially_fixed": false
+    },
+    {
+      "name": "DSM 1",
+      "kind": "dsm",
+      "time": 585000000.0,
+      "frame": {"type": "body_centred_body_direction", "primary": "Venus", "secondary": "Sun"},
+      "tnb_m_s": [-120.0, 0.0, 15.0],
+      "inertially_fixed": false,
+      "finite": {"start_time": 584999970.0, "duration_s": 60.0, "thrust_n": 4000.0, "isp_s": 320.0}
+    },
+    {
+      "name": "TCM 2",
+      "kind": "tcm",
+      "time": 590000000.0,
+      "frame": {"type": "body_centred_non_rotating", "centre": "Mercury"},
+      "tnb_m_s": [0.5, 0.0, 0.0],
+      "inertially_fixed": true
+    }
+  ],
+  "targets": [
+    {"body": "Venus", "periapsis_time": 587000000.0, "periapsis_radius_m": 6.8e6, "inclination_deg": 12.5},
+    {"body": "Mercury", "periapsis_time": 592000000.0, "periapsis_radius_m": 2.6e6}
+  ]
+}

@@ -1,0 +1,26 @@
+Vendored by vendor.py (python src/Talaria.UI/vendor.py <MechJeb2 clone> [--commit <sha>]).
+Do not edit KodeUI/ or KodeKit/ by hand: change the script and run it again.
+
+source repository: https://github.com/MuMech/MechJeb2.git
+commit: b3e30e0957a0458edbf99dc3b03bb51c3461332a
+commit date: 2026-12-03T00:44:50+01:00
+
+taken:
+  MechJeb2.UI/KodeUI -> KodeUI (44 files)
+  MechJeb2.UI/KodeKit -> KodeKit (132 files)
+
+left out:
+  MechJeb2.UI/KodeKit/Agent/AgentServer.cs: the agent bridge's local HTTP server; UiAgent.cs is called in process
+  MechJeb2.UI/KodeKit/doc/ (46 files): the screenshots LAYOUTS.md shows (about 1 MB of JPGs); LAYOUTS.md stays
+
+changes (mechanical, by this script):
+  UTF-8 BOM stripped: 0 files
+  line endings: CRLF (as git checks them out here)
+  #MechJeb_NewUI_ -> #TalariaKodeKit_: 98 occurrences in 18 files
+
+localization: KodeKit.cfg (installed in GameData/Talaria/Localization), 80 keys
+  texts: Talaria's own, under the project's MIT licence, from the TEXTS table in vendor.py
+
+MechJeb left in code (outside comments; kept as it is):
+  KodeKit/Headless/FuzzyMatcher.cs:192: const string Prefix = "MechJeb_";
+  KodeKit/Toasts.cs:50: Debug.Log("[MechJeb2.UI] toast (" + t.Severity + "): " + t.Text + (t.Count > 1 ? " (x" + t.Count + ")" : ""));

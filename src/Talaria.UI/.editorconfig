@@ -1,0 +1,6 @@
+# The vendored sources (vendor.py) are not edited: their compiler warnings are silenced here, per folder and per
+# warning number; Talaria's own code in this project keeps every warning.
+
+# CS0649: a field never assigned (KodeKit's SplitView.ShownCollapsedKnown, MenuHost.PointerOverride)
+[KodeKit/**.cs]
+dotnet_diagnostic.CS0649.severity = none

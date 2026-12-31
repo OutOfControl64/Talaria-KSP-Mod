@@ -1,0 +1,166 @@
+# Builds the mod on a GitHub runner, tests it and packs it with tools/package.py.
+#
+# - By hand (Actions > Windows build > Run workflow): the ZIP is an artifact of the run, there is no release.
+# - A pushed tag vX.Y.Z, the <Version> of src/Directory.Build.props: the ZIP and its .sha256 also go into a DRAFT
+#   release, which a person completes and publishes. Running it again for the same tag replaces the files of the
+#   draft, and stops when the release is published. Do not publish the draft while a run for its tag is going on: the
+#   files are uploaded by the tag. In a fork a tag does nothing.
+name: Windows build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:      # two runs for one tag, one after the other
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # KSP 1.12.5 and Unity assemblies without method bodies, the set MechJeb2 and kOS build with.
+  KSP_LIBS_URL: https://raw.githubusercontent.com/KSPModdingLibs/KSPLibs/a273edd8caf3301f3449b3a3c9ad270d7dc3ea7f/KSP-1.12.5.zip
+  KSP_LIBS_SHA256: 144a73888645e4ec62af9cc0354d96a3b175bd694f2f463e5699ca391259b033
+
+jobs:
+  build:          # when it is skipped, so is the release
+    if: github.event_name == 'workflow_dispatch' || github.repository == 'OutOfControl64/Talaria-KSP-Mod'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+
+    steps:
+      # The files in the package keep the line endings of the repository.
+      - name: Keep line endings
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The tag must be v + the version of the mod
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Directory.Build.props)
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::<Version> in src/Directory.Build.props is '$version', not X.Y.Z"
+            exit 1
+          fi
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, but <Version> in src/Directory.Build.props is $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Tool versions
+        run: |
+          dotnet --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Get the game libraries
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ksp-libs.zip'
+          $ksp = Join-Path $env:RUNNER_TEMP 'ksp'
+          Invoke-WebRequest -Uri $env:KSP_LIBS_URL -OutFile $zip
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash
+          if ($hash -ne $env:KSP_LIBS_SHA256) { throw "Wrong SHA-256 of the game libraries: $hash" }
+          Expand-Archive -Path $zip -DestinationPath $ksp
+          if (-not (Test-Path (Join-Path $ksp 'KSP_x64_Data\Managed\Assembly-CSharp.dll'))) {
+            throw "KSP_x64_Data\Managed\Assembly-CSharp.dll is not in the game libraries"
+          }
+
+      - name: Test
+        run: |
+          dotnet test tests/Talaria.Tests -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Pack
+        run: |
+          python tools/package.py --ksp "$env:RUNNER_TEMP\ksp" --out "$env:RUNNER_TEMP\package"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content "$env:RUNNER_TEMP\package\*.sha256" | ForEach-Object { "SHA-256: $_" } >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: talaria-package
+          path: |
+            ${{ runner.temp }}\package\*.zip
+            ${{ runner.temp }}\package\*.sha256
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  release:
+    needs: build
+    if: github.repository == 'OutOfControl64/Talaria-KSP-Mod' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: talaria-package
+          path: package
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          NOTES: |
+            <!-- Before publishing: write here what changed since the last version. -->
+
+            **To install:** in Hermes open **Settings → Talaria mod…** and press **Install**, with KSP closed. By hand: download `Talaria-${{ needs.build.outputs.version }}.zip` below and unpack it into the KSP folder, so that its `GameData` merges with the one already there. The SHA-256 of the ZIP is in the `.sha256` file.
+
+            What you need and how to use it: see the [README](https://github.com/${{ github.repository }}#readme).
+        shell: bash     # with pipefail
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          cd package
+          zip="Talaria-$VERSION.zip"
+          [[ -f $zip && -f $zip.sha256 ]] || stop "$zip or its .sha256 is not in the artifact"
+          sha256sum --check --strict "$zip.sha256"
+
+          now=$(gh api "repos/$GH_REPO/commits/refs/tags/$TAG" --jq .sha)
+          [[ $now == "$COMMIT" ]] || stop "the tag $TAG has moved from $COMMIT to $now"
+
+          # "<id> <draft>" of every release of this tag. An address by tag would not give the drafts.
+          found=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+                  --jq '.[] | select(.tag_name == env.TAG) | "\(.id) \(.draft)"')
+          [[ $found != *false* ]] || stop "the release $TAG is published already: nothing was changed"
+          if [[ -z $found ]]; then
+            id=$(gh api "repos/$GH_REPO/releases" -f tag_name="$TAG" -f name="Talaria $VERSION" -f body="$NOTES" \
+                 -F draft=true --jq .id)
+          elif [[ $(wc -l <<< "$found") == 1 ]]; then
+            id=${found% *}      # the draft of an earlier run: its title and notes stay as they are
+          else
+            stop "several drafts for $TAG: delete all but one"
+          fi
+
+          gh release upload "$TAG" "$zip" "$zip.sha256" --clobber
+
+          release=$(gh api "repos/$GH_REPO/releases/$id")
+          for file in "$zip" "$zip.sha256"; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            there=$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .digest' <<< "$release")
+            [[ $there == "$digest" ]] || stop "$file: GitHub has '$there', the build has '$digest'"
+          done
+          {
+            echo "Draft release: $(jq -r .html_url <<< "$release")"
+            echo
+            cat "$zip.sha256"
+          } >> "$GITHUB_STEP_SUMMARY"

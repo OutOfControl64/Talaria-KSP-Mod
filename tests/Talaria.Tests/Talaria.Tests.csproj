@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Talaria.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Game-independent sources of the mod, compiled in directly so that the
+       tests need neither KSP nor Unity assemblies. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Talaria\ActionResult.cs" Link="Mod\ActionResult.cs" />
+    <Compile Include="..\..\src\Talaria\BurnEditorFields.cs" Link="Mod\BurnEditorFields.cs" />
+    <Compile Include="..\..\src\Talaria\BurnMath.cs" Link="Mod\BurnMath.cs" />
+    <Compile Include="..\..\src\Talaria\BurnWarnings.cs" Link="Mod\BurnWarnings.cs" />
+    <Compile Include="..\..\src\Talaria\ButtonIcon.cs" Link="Mod\ButtonIcon.cs" />
+    <Compile Include="..\..\src\Talaria\CommandQueue.cs" Link="Mod\CommandQueue.cs" />
+    <Compile Include="..\..\src\Talaria\CorrectionRequest.cs" Link="Mod\CorrectionRequest.cs" />
+    <Compile Include="..\..\src\Talaria\FlightPlanStart.cs" Link="Mod\FlightPlanStart.cs" />
+    <Compile Include="..\..\src\Talaria\Format.cs" Link="Mod\Format.cs" />
+    <Compile Include="..\..\src\Talaria\Frames.cs" Link="Mod\Frames.cs" />
+    <Compile Include="..\..\src\Talaria\GameCalendar.cs" Link="Mod\GameCalendar.cs" />
+    <Compile Include="..\..\src\Talaria\HermesPlan.cs" Link="Mod\HermesPlan.cs" />
+    <Compile Include="..\..\src\Talaria\HermesQuery.cs" Link="Mod\HermesQuery.cs" />
+    <Compile Include="..\..\src\Talaria\JsonReader.cs" Link="Mod\JsonReader.cs" />
+    <Compile Include="..\..\src\Talaria\LinkFiles.cs" Link="Mod\LinkFiles.cs" />
+    <Compile Include="..\..\src\Talaria\LinkPlans.cs" Link="Mod\LinkPlans.cs" />
+    <Compile Include="..\..\src\Talaria\LinkPlanTexts.cs" Link="Mod\LinkPlanTexts.cs" />
+    <Compile Include="..\..\src\Talaria\ListedCorrections.cs" Link="Mod\ListedCorrections.cs" />
+    <Compile Include="..\..\src\Talaria\ManoeuvreList.cs" Link="Mod\ManoeuvreList.cs" />
+    <Compile Include="..\..\src\Talaria\ManoeuvreTicks.cs" Link="Mod\ManoeuvreTicks.cs" />
+    <Compile Include="..\..\src\Talaria\MessageHistory.cs" Link="Mod\MessageHistory.cs" />
+    <Compile Include="..\..\src\Talaria\OutsidePlanFile.cs" Link="Mod\OutsidePlanFile.cs" />
+    <Compile Include="..\..\src\Talaria\PlanChoice.cs" Link="Mod\PlanChoice.cs" />
+    <Compile Include="..\..\src\Talaria\PlanConverter.cs" Link="Mod\PlanConverter.cs" />
+    <Compile Include="..\..\src\Talaria\PlanSession.cs" Link="Mod\PlanSession.cs" />
+    <Compile Include="..\..\src\Talaria\PresentationModel.cs" Link="Mod\PresentationModel.cs" />
+    <Compile Include="..\..\src\Talaria\QueryResponder.cs" Link="Mod\QueryResponder.cs" />
+    <Compile Include="..\..\src\Talaria\RcsRotationWarning.cs" Link="Mod\RcsRotationWarning.cs" />
+    <Compile Include="..\..\src\Talaria\RepeatGuard.cs" Link="Mod\RepeatGuard.cs" />
+    <Compile Include="..\..\src\Talaria\RequestSection.cs" Link="Mod\RequestSection.cs" />
+    <Compile Include="..\..\src\Talaria\SelfTest.cs" Link="Mod\SelfTest.cs" />
+    <Compile Include="..\..\src\Talaria\Settings.cs" Link="Mod\Settings.cs" />
+    <Compile Include="..\..\src\Talaria\SettingsFile.cs" Link="Mod\SettingsFile.cs" />
+    <Compile Include="..\..\src\Talaria\StateRequest.cs" Link="Mod\StateRequest.cs" />
+    <Compile Include="..\..\src\Talaria\TcmLink.cs" Link="Mod\TcmLink.cs" />
+    <Compile Include="..\..\src\Talaria\Types.cs" Link="Mod\Types.cs" />
+    <Compile Include="..\..\src\Talaria\VesselSections.cs" Link="Mod\VesselSections.cs" />
+    <Compile Include="..\..\src\Talaria.UI\KodeKit\Headless\*.cs" LinkBase="Mod\KodeKit" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\ClickShieldModel.cs" Link="Mod\ClickShieldModel.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\ManoeuvreTableModel.cs" Link="Mod\ManoeuvreTableModel.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\PlanListModel.cs" Link="Mod\PlanListModel.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\PressedPart.cs" Link="Mod\PressedPart.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\RichText.cs" Link="Mod\RichText.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\SettledPress.cs" Link="Mod\SettledPress.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\SideColumn.cs" Link="Mod\SideColumn.cs" />
+    <Compile Include="..\..\src\Talaria.UI\TalariaUi\WindowSession.cs" Link="Mod\WindowSession.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="data\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

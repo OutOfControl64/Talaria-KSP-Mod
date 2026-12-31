@@ -1,0 +1,31 @@
+<Project>
+
+  <!-- KSP loads an assembly after those it depends on, and leaves it out when one of them is missing or older than
+       asked for (the same major version and at least this minor and revision, or a higher major one). -->
+  <ItemGroup>
+    <AssemblyAttribute Include="KSPAssembly">
+      <_Parameter1>$(AssemblyName)</_Parameter1>
+      <_Parameter2>$(TalariaMajor)</_Parameter2>
+      <_Parameter2_IsLiteral>true</_Parameter2_IsLiteral>
+      <_Parameter3>$(TalariaMinor)</_Parameter3>
+      <_Parameter3_IsLiteral>true</_Parameter3_IsLiteral>
+      <_Parameter4>$(TalariaRevision)</_Parameter4>
+      <_Parameter4_IsLiteral>true</_Parameter4_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- A project's DLL goes to Plugins, its LocalizationFile items to Localization. -->
+  <Target Name="CopyToGameData" AfterTargets="Build" Condition="'$(CopyToKSP)' == 'true' And Exists('$(KSPDir)\GameData')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(KSPDir)\GameData\Talaria\Plugins" />
+    <Copy SourceFiles="@(LocalizationFile)" DestinationFolder="$(KSPDir)\GameData\Talaria\Localization" Condition="'@(LocalizationFile)' != ''" />
+    <Message Importance="high" Text="$(AssemblyName) -&gt; $(KSPDir)\GameData\Talaria" />
+  </Target>
+
+  <!-- A running main KSP locks the DLL; that only warns, it does not fail the build. -->
+  <Target Name="CopyToMainGameData" AfterTargets="Build" Condition="'$(CopyToMainKSP)' == 'true' And Exists('$(KSPMainDir)\GameData') And '$(KSPMainDir)' != '$(KSPDir)'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(KSPMainDir)\GameData\Talaria\Plugins" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="@(LocalizationFile)" DestinationFolder="$(KSPMainDir)\GameData\Talaria\Localization" ContinueOnError="WarnAndContinue" Condition="'@(LocalizationFile)' != ''" />
+    <Message Importance="high" Text="$(AssemblyName) -&gt; $(KSPMainDir)\GameData\Talaria" />
+  </Target>
+
+</Project>

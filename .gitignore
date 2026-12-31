@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+.vscode/
+# KSP / Unity assemblies must never be committed
+*.dll
+*.pdb
+__pycache__/

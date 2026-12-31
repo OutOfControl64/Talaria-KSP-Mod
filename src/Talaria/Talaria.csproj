@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>Talaria</AssemblyName>
+    <RootNamespace>Talaria</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- KSP/Unity assemblies come from the local install and are never copied or committed.
+       Principia is deliberately NOT referenced: it is only reached through reflection. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(KSPManaged)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(KSPManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(KSPManaged)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(KSPManaged)\UnityEngine.CoreModule.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The uGUI front end uses the mod's internals; this project never references it. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Talaria.UI" />
+  </ItemGroup>
+
+</Project>

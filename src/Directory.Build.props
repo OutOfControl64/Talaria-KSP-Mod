@@ -1,0 +1,21 @@
+<Project>
+
+  <!-- Shared by Talaria.dll and Talaria.UI.dll. -->
+  <PropertyGroup>
+    <!-- The mod's version: of both DLLs, and of the KSPAssembly attributes KSP orders and checks them by. -->
+    <Version>1.0.0</Version>
+    <TalariaMajor>$([System.Version]::Parse('$(Version)').Major)</TalariaMajor>
+    <TalariaMinor>$([System.Version]::Parse('$(Version)').Minor)</TalariaMinor>
+    <TalariaRevision>$([System.Version]::Parse('$(Version)').Build)</TalariaRevision>
+
+    <!-- The KSP install the references come from. Override with: dotnet build -p:KSPDir="D:\path\to\KSP" -->
+    <KSPDir Condition="'$(KSPDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\KSP_DEV_PRINCIPIA</KSPDir>
+    <KSPManaged Condition="'$(KSPManaged)' == ''">$(KSPDir)\KSP_x64_Data\Managed</KSPManaged>
+    <KSPMainDir Condition="'$(KSPMainDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program</KSPMainDir>
+
+    <!-- Copy a build into KSPDir and into the main install; skip with -p:CopyToKSP=false, -p:CopyToMainKSP=false. -->
+    <CopyToKSP Condition="'$(CopyToKSP)' == ''">true</CopyToKSP>
+    <CopyToMainKSP Condition="'$(CopyToMainKSP)' == ''">true</CopyToMainKSP>
+  </PropertyGroup>
+
+</Project>

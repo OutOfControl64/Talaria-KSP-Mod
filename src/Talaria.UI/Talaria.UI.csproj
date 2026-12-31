@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Talaria's uGUI front end: KodeUI and KodeKit (vendored by vendor.py, see VENDORED.txt) compiled into this
+       assembly with Talaria's own layer (TalariaUi\). It references Talaria.dll, never the other way round. The two
+       libraries are compiled in rather than shipped as DLLs of their own: KSP binds assemblies by name, and other
+       mods carry copies of the same sources. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>Talaria.UI</AssemblyName>
+    <RootNamespace>Talaria.UI</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- KodeKit's in-process agent (KodeKit\Agent), only for a build that automated UI tests drive: -p:UiAgent=true.
+         A player's DLL never has it. -->
+    <UiAgent Condition="'$(UiAgent)' == ''">false</UiAgent>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UiAgent)' != 'true'">
+    <Compile Remove="KodeKit\Agent\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <ProjectReference Include="..\Talaria\Talaria.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="KodeKit.cfg" CopyToOutputDirectory="PreserveNewest" />
+    <LocalizationFile Include="KodeKit.cfg" />
+  </ItemGroup>
+
+  <!-- Loaded after a Talaria.dll of at least this version, else not at all: the mod then has no window. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="KSPAssemblyDependency">
+      <_Parameter1>Talaria</_Parameter1>
+      <_Parameter2>$(TalariaMajor)</_Parameter2>
+      <_Parameter2_IsLiteral>true</_Parameter2_IsLiteral>
+      <_Parameter3>$(TalariaMinor)</_Parameter3>
+      <_Parameter3_IsLiteral>true</_Parameter3_IsLiteral>
+      <_Parameter4>$(TalariaRevision)</_Parameter4>
+      <_Parameter4_IsLiteral>true</_Parameter4_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(KSPManaged)\Assembly-CSharp.dll" Private="false" />
+    <!-- TextMesh Pro -->
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(KSPManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(KSPManaged)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(KSPManaged)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(KSPManaged)\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(KSPManaged)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(KSPManaged)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="UnityEngine.Physics2DModule" HintPath="$(KSPManaged)\UnityEngine.Physics2DModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(KSPManaged)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(KSPManaged)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(KSPManaged)\UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
