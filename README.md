@@ -9,7 +9,7 @@ You need it if you plan your missions in Hermes and fly them with Principia. Wit
 
 <img src="docs/wiki/images/correction.png" width="420" alt="The Talaria window with a course correction from Hermes">
 
-The [user guide](docs/wiki/Home.md) shows how to fly a mission with it.
+The [user guide](https://github.com/OutOfControl64/Talaria-KSP-Mod/wiki) shows how to fly a mission with it.
 
 The name comes from the winged sandals of Hermes.
 
@@ -20,7 +20,8 @@ The name comes from the winged sandals of Hermes.
 - Hermes 2.0.0 or newer
 
 With any other version of Principia, Talaria starts in
-[safe mode](docs/wiki/Installation.md#other-versions-of-principia): it creates no flight plans until you allow it.
+[safe mode](https://github.com/OutOfControl64/Talaria-KSP-Mod/wiki/Installation#other-versions-of-principia): it
+creates no flight plans until you allow it.
 
 ## Installation
 
@@ -30,13 +31,14 @@ By hand: close KSP, download `Talaria-X.Y.Z.zip` from the
 [releases](https://github.com/OutOfControl64/Talaria-KSP-Mod/releases) and unpack it into the KSP folder, so that its
 `GameData` merges with the one already there.
 
-[Installation](docs/wiki/Installation.md) in the guide also covers checking that it works, updating and uninstalling.
+[Installation](https://github.com/OutOfControl64/Talaria-KSP-Mod/wiki/Installation) in the guide also covers
+checking that it works, updating and uninstalling.
 
 ## Reporting a problem
 
-Look at [Troubleshooting](docs/wiki/Troubleshooting.md) first. If that doesn't help, open an
-[issue](https://github.com/OutOfControl64/Talaria-KSP-Mod/issues) with
-[these two log files](docs/wiki/Troubleshooting.md#reporting-a-problem).
+Look at [Troubleshooting](https://github.com/OutOfControl64/Talaria-KSP-Mod/wiki/Troubleshooting) first. If that
+doesn't help, open an [issue](https://github.com/OutOfControl64/Talaria-KSP-Mod/issues) with
+[these two log files](https://github.com/OutOfControl64/Talaria-KSP-Mod/wiki/Troubleshooting#reporting-a-problem).
 
 If the game crashed with Talaria installed, please don't report it to the authors of Principia, unless it also happens
 without Talaria.
